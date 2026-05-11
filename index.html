@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIESNA - Ferramenta de Identificação do Estado do SNA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #02732a;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .question-block {
+            margin-bottom: 40px;
+        }
+
+        .question-block.hidden {
+            display: none;
+        }
+
+        .instruction {
+            background: #f0f8f5;
+            border-left: 4px solid #04bf9d;
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .question-label {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .slider-container {
+            margin-bottom: 16px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #C0392B 0%, #E67E22 33%, #F1C40F 66%, #04bf9d 100%);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #04bf9d;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #04bf9d;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .slider-marks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #ccc;
+            margin-top: 4px;
+        }
+
+        .slider-marks span {
+            flex: 1;
+            text-align: center;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+        }
+
+        .radio-option input[type="radio"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #04bf9d;
+        }
+
+        .radio-option label {
+            cursor: pointer;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 40px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-next {
+            background: #04bf9d;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #02732a;
+        }
+
+        .btn-prev {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-prev:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-submit {
+            background: #04bf9d;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-submit:hover {
+            background: #02732a;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #04bf9d;
+            transition: width 0.3s ease;
+        }
+
+        /* Resultado */
+        .result-section {
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-tag {
+            display: inline-block;
+            background: #04bf9d;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #02732a;
+            margin-bottom: 12px;
+        }
+
+        .result-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            font-size: 15px;
+        }
+
+        .result-aula {
+            background: #f0f8f5;
+            border-left: 4px solid #04bf9d;
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+        }
+
+        .result-aula-label {
+            color: #04bf9d;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .result-aula-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #02732a;
+        }
+
+        .result-dimensions {
+            margin-bottom: 24px;
+        }
+
+        .dimension-bar {
+            margin-bottom: 16px;
+        }
+
+        .dimension-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .dimension-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #04bf9d;
+        }
+
+        .dimension-progress {
+            width: 100%;
+            height: 12px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .dimension-progress-fill {
+            height: 100%;
+            background: #04bf9d;
+            transition: width 0.3s ease;
+        }
+
+        .result-disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #856404;
+            margin-bottom: 24px;
+        }
+
+        .btn-restart {
+            width: 100%;
+            background: #04bf9d;
+            color: white;
+        }
+
+        .btn-restart:hover {
+            background: #02732a;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- FORMULÁRIO -->
+        <div id="form-section">
+            <div class="header">
+                <h1>FIESNA</h1>
+                <p>Ferramenta de Identificação do Estado do SNA e Direcionamento de Aula Prática</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <!-- Bloco 1: Estado Atual -->
+            <div class="question-block" id="block-1">
+                <div class="instruction">
+                    Responda com base em como você está <strong>agora</strong> — não como você costuma ser, mas neste momento.
+                </div>
+
+                <!-- P1: Ativação -->
+                <div class="question-label">1. Como está seu nível de tensão ou agitação agora?</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>Muito tenso, agitado</span>
+                        <span>Calmo, estável</span>
+                    </div>
+                    <input type="range" id="p1" min="0" max="10" value="5" class="slider">
+                    <div class="slider-marks">
+                        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+                        <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                    </div>
+                </div>
+
+                <!-- P2: Energia -->
+                <div class="question-label" style="margin-top: 28px;">2. Como está sua energia e disposição agora?</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>Sem energia, esgotado</span>
+                        <span>Com energia, disposto</span>
+                    </div>
+                    <input type="range" id="p2" min="0" max="10" value="5" class="slider">
+                    <div class="slider-marks">
+                        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+                        <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                    </div>
+                </div>
+
+                <!-- P3: Estabilidade -->
+                <div class="question-label" style="margin-top: 28px;">3. Como está sua sensação de estabilidade interna agora?</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>Oscilando, flutuante</span>
+                        <span>Estável, centrado</span>
+                    </div>
+                    <input type="range" id="p3" min="0" max="10" value="5" class="slider">
+                    <div class="slider-marks">
+                        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+                        <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                    </div>
+                </div>
+
+                <!-- P4: Respiração -->
+                <div class="question-label" style="margin-top: 28px;">4. Como está sua respiração neste momento?</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>Acelerada, curta</span>
+                        <span>Lenta, fácil</span>
+                    </div>
+                    <input type="range" id="p4" min="0" max="10" value="5" class="slider">
+                    <div class="slider-marks">
+                        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+                        <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-next" onclick="nextBlock()">Próximo</button>
+                </div>
+            </div>
+
+            <!-- Bloco 2: Contexto -->
+            <div class="question-block hidden" id="block-2">
+                <div class="instruction">
+                    Duas perguntas sobre seu sono e sua carga recente.
+                </div>
+
+                <!-- P5: Sono -->
+                <div class="question-label">5. Como foi sua última noite de sono?</div>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="p5-0" name="p5" value="0">
+                        <label for="p5-0">Ruim — acordei cansado ou dormi pouco</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="p5-1" name="p5" value="1">
+                        <label for="p5-1">Regular — dormi, mas não restaurou bem</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="p5-2" name="p5" value="2" checked>
+                        <label for="p5-2">Boa — acordei descansado</label>
+                    </div>
+                </div>
+
+                <!-- P6: Carga -->
+                <div class="question-label" style="margin-top: 28px;">6. Como foi sua carga nos últimos 2 a 3 dias?</div>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="p6-0" name="p6" value="0">
+                        <label for="p6-0">Alta — muita demanda, pouco descanso</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="p6-1" name="p6" value="1" checked>
+                        <label for="p6-1">Moderada — ritmo normal</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="p6-2" name="p6" value="2">
+                        <label for="p6-2">Baixa — tranquilo, sem muita exigência</label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-prev" onclick="prevBlock()">Voltar</button>
+                    <button class="btn-submit" onclick="submitForm()">Ver Resultado</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTADO -->
+        <div id="result-section" class="result-section">
+            <div id="result-content"></div>
+            <button class="btn-restart" onclick="restart()">Fazer novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const resultData = {
+            desaceleracao: {
+                tag: "Estado de ativação excessiva",
+                title: "Seu sistema nervoso está em modo de maior ativação.",
+                description: "Tensão, agitação ou respiração curta indicam <strong>predominância simpática elevada</strong>. <strong>Não é fraqueza — é fisiologia.</strong> A <strong>Aula Prática de Desaceleração</strong> usa respiração lenta e movimentos de baixa intensidade para reduzir essa ativação e permitir que o SNA se recupere.",
+                aula: "Aula Prática de Desaceleração — para reduzir tensão e agitação"
+            },
+            restauracao: {
+                tag: "Estado de exaustão",
+                title: "Seu sistema nervoso está pedindo recuperação profunda.",
+                description: "Baixa energia combinada com <strong>sono ruim</strong> ou <strong>carga alta</strong> é sinal de <strong>exaustão</strong>, ou seja, <strong>esgotamento acumulado</strong>. <strong>Não é falta de motivação</strong> — é um estado fisiológico real. A <strong>Aula Prática de Restauração</strong> cria as condições para que o SNA se reorganize <strong>sem ser exigido</strong>.",
+                aula: "Aula Prática de Restauração — para recuperação profunda"
+            },
+            ativacao: {
+                tag: "Estado de baixa ativação",
+                title: "Seu sistema nervoso está em estado de baixa ativação.",
+                description: "Corpo pesado e pouca energia <strong>sem sinal de esgotamento</strong> indicam <strong>baixa ativação fisiológica</strong>. A <strong>Aula Prática de Ativação Regulada</strong> aumenta o engajamento fisiológico de forma organizada — <strong>sem agitar, sem forçar</strong>.",
+                aula: "Aula Prática de Ativação Regulada — para retomar energia e disposição"
+            },
+            estabilizacao: {
+                tag: "Estado de oscilação e instabilidade",
+                title: "Seu sistema nervoso está oscilando.",
+                description: "Dificuldade de se situar, sensação de estado flutuante ou <strong>alternância entre agitação e cansaço</strong> indicam <strong>baixa coerência interna</strong>. A <strong>Aula Prática de Estabilização</strong> usa sequências regulares e respiração cadenciada para <strong>organizar esse ritmo</strong>.",
+                aula: "Aula Prática de Estabilização — para organizar oscilação interna"
+            },
+            equilibrado: {
+                tag: "Estado equilibrado",
+                title: "Seu sistema nervoso está relativamente equilibrado agora.",
+                description: "Não há um sinal dominante de desregulação. Uma boa escolha é a <strong>Aula Prática de Estabilização</strong> para manter esse estado — ou você pode <strong>escolher livremente com base no que sentir</strong>.",
+                aula: "Aula Prática de Estabilização — ou escolha livre"
+            }
+        };
+
+        function updateProgress() {
+            const block1 = document.getElementById('block-1').classList.contains('hidden') ? 1 : 0;
+            const progress = ((block1 + 1) / 2) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function nextBlock() {
+            document.getElementById('block-1').classList.add('hidden');
+            document.getElementById('block-2').classList.remove('hidden');
+            updateProgress();
+        }
+
+        function prevBlock() {
+            document.getElementById('block-1').classList.remove('hidden');
+            document.getElementById('block-2').classList.add('hidden');
+            updateProgress();
+        }
+
+        function submitForm() {
+            const p1 = parseInt(document.getElementById('p1').value);
+            const p2 = parseInt(document.getElementById('p2').value);
+            const p3 = parseInt(document.getElementById('p3').value);
+            const p4 = parseInt(document.getElementById('p4').value);
+            const p5 = parseInt(document.querySelector('input[name="p5"]:checked').value);
+            const p6 = parseInt(document.querySelector('input[name="p6"]:checked').value);
+
+            const result = calculateResult(p1, p2, p3, p4, p5, p6);
+            showResult(result, p1, p2, p3, p4);
+        }
+
+        function calculateResult(p1, p2, p3, p4, p5, p6) {
+            // Verificar se equilibrado
+            if (p1 >= 6 && p2 >= 6 && p3 >= 6 && p4 >= 6) {
+                return 'equilibrado';
+            }
+
+            // Encontrar o sinal mais baixo
+            const signals = [
+                { value: p1, name: 'p1' },
+                { value: p2, name: 'p2' },
+                { value: p3, name: 'p3' },
+                { value: p4, name: 'p4' }
+            ];
+
+            const sorted = signals.sort((a, b) => a.value - b.value);
+            const lowestValue = sorted[0].value;
+            const tied = signals.filter(s => s.value - lowestValue <= 1);
+
+            // Se P4 é o único mais baixo, usar outros sinais
+            if (tied.length === 1 && tied[0].name === 'p4') {
+                signals.pop();
+                const newSorted = signals.sort((a, b) => a.value - b.value);
+                return decideTiebreak(newSorted, p5, p6);
+            }
+
+            // Se há empate, usar desempate
+            if (tied.length > 1) {
+                return decideTiebreak(tied, p5, p6);
+            }
+
+            // Decisão simples
+            if (sorted[0].name === 'p1') return 'desaceleracao';
+            if (sorted[0].name === 'p3') return 'estabilizacao';
+            if (sorted[0].name === 'p2') {
+                const highLoad = p5 === 0 || p6 === 0;
+                return highLoad ? 'restauracao' : 'ativacao';
+            }
+            if (sorted[0].name === 'p4') {
+                const p123 = [p1, p2, p3];
+                const min = Math.min(...p123);
+                if (p1 === min) return 'desaceleracao';
+                if (p3 === min) return 'estabilizacao';
+                if (p2 === min) {
+                    const highLoad = p5 === 0 || p6 === 0;
+                    return highLoad ? 'restauracao' : 'ativacao';
+                }
+            }
+        }
+
+        function decideTiebreak(tied, p5, p6) {
+            const highLoad = p5 === 0 || p6 === 0;
+            const names = tied.map(s => s.name);
+
+            // P1 e P2
+            if (names.includes('p1') && names.includes('p2') && !names.includes('p3')) {
+                return highLoad ? 'restauracao' : 'desaceleracao';
+            }
+
+            // P1 e P3
+            if (names.includes('p1') && names.includes('p3') && !names.includes('p2')) {
+                return highLoad ? 'estabilizacao' : 'desaceleracao';
+            }
+
+            // P2 e P3
+            if (names.includes('p2') && names.includes('p3') && !names.includes('p1')) {
+                return highLoad ? 'restauracao' : 'estabilizacao';
+            }
+
+            // Triplo P1, P2, P3
+            if (names.includes('p1') && names.includes('p2') && names.includes('p3')) {
+                return highLoad ? 'restauracao' : 'desaceleracao';
+            }
+
+            // Fallback
+            if (tied[0].name === 'p1') return 'desaceleracao';
+            if (tied[0].name === 'p2') return highLoad ? 'restauracao' : 'ativacao';
+            if (tied[0].name === 'p3') return 'estabilizacao';
+        }
+
+        function showResult(resultKey, p1, p2, p3, p4) {
+            const data = resultData[resultKey];
+
+            let html = `
+                <div class="result-tag">${data.tag}</div>
+                <div class="result-title">${data.title}</div>
+                <div class="result-description">${data.description}</div>
+                <div class="result-aula">
+                    <div class="result-aula-label">Aula indicada</div>
+                    <div class="result-aula-name">${data.aula}</div>
+                </div>
+                <div class="result-dimensions">
+                    <div style="font-weight: 600; color: #333; margin-bottom: 16px;">Suas dimensões avaliadas:</div>
+                    ${createDimensionBar('Ativação / Tensão', p1)}
+                    ${createDimensionBar('Energia', p2)}
+                    ${createDimensionBar('Estabilidade', p3)}
+                    ${createDimensionBar('Respiração', p4)}
+                </div>
+                <div class="result-disclaimer">
+                    <strong>⚠ Aviso importante:</strong> A FIESNA não é diagnóstico clínico. É um apoio à decisão. Se houver divergência entre o resultado da ferramenta e a observação direta do instrutor, a observação direta prevalece.
+                </div>
+            `;
+
+            document.getElementById('result-content').innerHTML = html;
+            document.getElementById('form-section').style.display = 'none';
+            document.getElementById('result-section').classList.add('show');
+        }
+
+        function createDimensionBar(label, value) {
+            const percentage = (value / 10) * 100;
+            return `
+                <div class="dimension-bar">
+                    <div class="dimension-label">
+                        <span>${label}</span>
+                        <span class="dimension-value">${value}/10</span>
+                    </div>
+                    <div class="dimension-progress">
+                        <div class="dimension-progress-fill" style="width: ${percentage}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function restart() {
+            // Reset form
+            document.getElementById('p1').value = 5;
+            document.getElementById('p2').value = 5;
+            document.getElementById('p3').value = 5;
+            document.getElementById('p4').value = 5;
+            document.getElementById('p5-2').checked = true;
+            document.getElementById('p6-1').checked = true;
+
+            // Show form, hide result
+            document.getElementById('form-section').style.display = 'block';
+            document.getElementById('result-section').classList.remove('show');
+            document.getElementById('block-1').classList.remove('hidden');
+            document.getElementById('block-2').classList.add('hidden');
+            updateProgress();
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
